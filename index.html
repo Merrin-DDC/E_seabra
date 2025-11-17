@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>แบบฟอร์มสอบถามบริการ SeABRA Warehouse</title>
+    <style>
+        :root {
+            --primary-color: #0056b3;
+            --bg-color: #f4f7f6;
+            --border-radius: 8px;
+        }
+
+        body {
+            font-family: 'Sarabun', sans-serif; /* แนะนำให้ใช้ Google Fonts Sarabun หรือ Kanit */
+            background-color: var(--bg-color);
+            margin: 0;
+            padding: 20px;
+            color: #333;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: #fff;
+            padding: 30px;
+            border-radius: var(--border-radius);
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        h1, h2, h3 {
+            color: var(--primary-color);
+        }
+
+        h2 {
+            border-bottom: 2px solid #eee;
+            padding-bottom: 10px;
+            margin-top: 30px;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        input[type="text"],
+        input[type="email"],
+        input[type="tel"],
+        input[type="number"],
+        select,
+        textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            box-sizing: border-box; /* สำคัญเพื่อให้ padding ไม่ทำลาย layout */
+        }
+
+        .checkbox-group, .radio-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .checkbox-item, .radio-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .checkbox-item input, .radio-item input {
+            width: auto;
+        }
+
+        /* Dynamic Sections */
+        .service-section {
+            display: none; /* ซ่อนโดย Default */
+            background-color: #f9f9f9;
+            padding: 20px;
+            border: 1px solid #e0e0e0;
+            border-radius: var(--border-radius);
+            margin-top: 15px;
+        }
+
+        .service-section.active {
+            display: block; /* แสดงเมื่อถูกเลือก */
+            animation: fadeIn 0.5s;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        button.submit-btn {
+            background-color: var(--primary-color);
+            color: white;
+            padding: 15px 30px;
+            border: none;
+            border-radius: var(--border-radius);
+            font-size: 16px;
+            cursor: pointer;
+            width: 100%;
+            margin-top: 20px;
+            transition: background 0.3s;
+        }
+
+        button.submit-btn:hover {
+            background-color: #004494;
+        }
+
+        .sub-label {
+            font-size: 0.9em;
+            color: #666;
+            font-weight: normal;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>แบบสอบถามข้อมูล (Enquiry Form)</h1>
+    <p>กรุณากรอกข้อมูลเพื่อให้ทางเราจัดทำใบเสนอราคาได้ถูกต้องแม่นยำ</p>
+
+    <form id="enquiryForm">
+        
+        <h2>1. ข้อมูลผู้ติดต่อ</h2>
+        <div class="form-group">
+            <label>ชื่อบริษัท (Company Name)</label>
+            <input type="text" name="company_name" required>
+        </div>
+        <div class="form-group">
+            <label>ชื่อผู้ติดต่อ (Contact Name)</label>
+            <input type="text" name="contact_name" required>
+        </div>
+        <div class="form-group">
+            <label>อีเมล (E-Mail)</label>
+            <input type="email" name="email" required>
+        </div>
+        <div class="form-group">
+            <label>เบอร์โทร (Phone)</label>
+            <input type="tel" name="phone" required>
+        </div>
+        <div class="form-group">
+            <label>ช่องทางที่รู้จักเรา (เลือกได้มากกว่า 1 ข้อ)</label>
+            <div class="checkbox-group">
+                <div class="checkbox-item"><input type="checkbox" name="source_channel" value="Facebook"> Facebook</div>
+                <div class="checkbox-item"><input type="checkbox" name="source_channel" value="Line OA"> Line OA</div>
+                <div class="checkbox-item"><input type="checkbox" name="source_channel" value="E-Mail"> E-Mail</div>
+                <div class="checkbox-item"><input type="checkbox" name="source_channel" value="Tiktok"> Tiktok</div>
+                <div class="checkbox-item"><input type="checkbox" name="source_channel" value="Website"> Website</div>
+            </div>
+        </div>
+
+        <h2>2. บริการที่คุณกำลังมองหา</h2>
+        <div class="form-group">
+            <label>เลือกประเภทบริการหลัก*</label>
+            <div class="radio-group">
+                <div class="radio-item">
+                    <input type="radio" name="service_type" value="General_Cold_B2B" onclick="showSection('sec_b2b')" required> 
+                    General Warehouse / Cold Storage (B2B)
+                </div>
+                <div class="radio-item">
+                    <input type="radio" name="service_type" value="Fulfillment_B2C" onclick="showSection('sec_fulfillment')"> 
+                    Fulfillment Service (B2B2C - แพ็ค/ส่ง ขายออนไลน์)
+                </div>
+                <div class="radio-item">
+                    <input type="radio" name="service_type" value="Delivery_Service" onclick="showSection('sec_delivery')"> 
+                    Delivery Service (Grab/Robinhood/Lineman)
+                </div>
+                <div class="radio-item">
+                    <input type="radio" name="service_type" value="Pack_Move" onclick="showSection('sec_move')"> 
+                    Pack & Move Service (บริการขนย้าย)
+                </div>
+            </div>
+        </div>
+
+        <div id="sec_b2b" class="service-section">
+            <h3>Check List: General & Cold Storage (B2B)</h3>
+            
+            <div class="form-group">
+                <label>ประเภทสินค้า (Product Type)</label>
+                <select name="b2b_product_type">
+                    <option value="Food">อาหาร (Food)</option>
+                    <option value="Non-Food">สินค้าทั่วไป (Non-Food)</option>
+                    <option value="PET">สินค้าสัตว์เลี้ยง (PET)</option>
+                    <option value="Cosmetics">เครื่องสำอาง (Cosmetics)</option>
+                    <option value="Health_Wellness">อาหารเสริม (Health&Wellness)</option>
+                    <option value="Others">อื่นๆ</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>อุณหภูมิจัดเก็บ</label>
+                <div class="radio-group">
+                    <div class="radio-item"><input type="radio" name="b2b_temp" value="Ambient"> Ambient (ไม่คุมอุณหภูมิ)</div>
+                    <div class="radio-item"><input type="radio" name="b2b_temp" value="25 Degree"> 25 องศา</div>
+                    <div class="radio-item"><input type="radio" name="b2b_temp" value="Chilled"> Chilled (2-6 องศา)</div>
+                    <div class="radio-item"><input type="radio" name="b2b_temp" value="Frozen"> Frozen (-18 องศา)</div>
+                </div>
+            </div>
+
+            <h4>ข้อมูล Master Product</h4>
+            <div class="form-group">
+                <label>รหัสสินค้า / ชื่อสินค้า</label>
+                <input type="text" name="b2b_sku_name" placeholder="ระบุ SKU และ ชื่อสินค้า">
+            </div>
+            <div class="form-group">
+                <label>หน่วยนับ (Unit)</label>
+                <input type="text" name="b2b_unit" placeholder="เช่น ชิ้น, กล่อง, ลัง">
+            </div>
+            <div class="form-group">
+                <label>ขนาดและน้ำหนัก (Dimensions & Weight)</label>
+                <input type="text" name="b2b_dim_weight">
+            </div>
+            <div class="form-group">
+                <label>อายุสินค้า (Shelf Life)</label>
+                <input type="text" name="b2b_shelf_life">
+            </div>
+
+            <div class="form-group">
+                <label>ระยะเวลาที่จะจัดเก็บ</label>
+                <input type="text" name="b2b_duration" placeholder="เช่น รายวัน, รายเดือน">
+            </div>
+
+            <div class="form-group">
+                <label>สถานที่จัดส่งสินค้าในปัจจุบัน</label>
+                <div class="checkbox-group">
+                    <div class="checkbox-item"><input type="checkbox" name="b2b_current_dest" value="Distribution center"> Distribution center</div>
+                    <div class="checkbox-item"><input type="checkbox" name="b2b_current_dest" value="Standalone"> Standalone</div>
+                    <div class="checkbox-item"><input type="checkbox" name="b2b_current_dest" value="Shop/branch"> Shop/branch</div>
+                    <div class="checkbox-item"><input type="checkbox" name="b2b_current_dest" value="Store"> Store</div>
+                </div>
+            </div>
+        </div>
+
+        <div id="sec_fulfillment" class="service-section">
+            <h3>Check List: Fulfillment Service (B2C)</h3>
+
+            <div class="form-group">
+                <label>ประเภทสินค้า</label>
+                <select name="ful_product_type">
+                    <option value="Food">อาหาร</option>
+                    <option value="Non-Food">สินค้าทั่วไป</option>
+                    <option value="PET">สินค้าสัตว์เลี้ยง</option>
+                    <option value="Cosmetics">เครื่องสำอาง</option>
+                    <option value="Health_Wellness">อาหารเสริม</option>
+                    <option value="Others">อื่นๆ</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>อุณหภูมิจัดเก็บ</label>
+                <div class="radio-group">
+                    <div class="radio-item"><input type="radio" name="ful_temp" value="Ambient"> Ambient</div>
+                    <div class="radio-item"><input type="radio" name="ful_temp" value="25 Degree"> 25 องศา</div>
+                    <div class="radio-item"><input type="radio" name="ful_temp" value="Chilled"> Chilled (2-6 องศา)</div>
+                    <div class="radio-item"><input type="radio" name="ful_temp" value="Frozen"> Frozen (-18 องศา)</div>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>ช่องทางขายออนไลน์ปัจจุบัน</label>
+                <div class="checkbox-group">
+                    <div class="checkbox-item"><input type="checkbox" name="ful_channel" value="Shopee"> Shopee</div>
+                    <div class="checkbox-item"><input type="checkbox" name="ful_channel" value="Lazada"> Lazada</div>
+                    <div class="checkbox-item"><input type="checkbox" name="ful_channel" value="Tiktok"> Tiktok</div>
+                    <div class="checkbox-item"><input type="checkbox" name="ful_channel" value="Line Shopping"> Line Shopping</div>
+                    <div class="checkbox-item"><input type="checkbox" name="ful_channel" value="Other"> อื่นๆ</div>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>ปริมาณออเดอร์เฉลี่ย / เดือน</label>
+                <select name="ful_orders_per_month">
+                    <option value="500">500 ออเดอร์</option>
+                    <option value="1000">1,000 ออเดอร์</option>
+                    <option value="3000">3,000 ออเดอร์</option>
+                    <option value="5000">5,000 ออเดอร์</option>
+                    <option value="8000">8,000 ออเดอร์</option>
+                    <option value="10000+">10,000+ ออเดอร์</option>
+                </select>
+            </div>
+
+            <h4>ข้อมูลสินค้า (Master Product)</h4>
+            <div class="form-group">
+                <label>รหัส/ชื่อสินค้า</label>
+                <input type="text" name="ful_sku_name">
+            </div>
+            <div class="form-group">
+                <label>ขนาด/น้ำหนัก</label>
+                <input type="text" name="ful_dim_weight">
+            </div>
+
+            <div class="form-group">
+                <label>บริการขนส่งที่ต้องการ (เลือกเพิ่ม)</label>
+                <div class="checkbox-group">
+                    <div class="checkbox-item"><input type="checkbox" name="ful_shipping" value="Seabra Rider"> Seabra rider express (ส่งภายใน 4 ชม.)</div>
+                    <div class="checkbox-item"><input type="checkbox" name="ful_shipping" value="ThaiPost"> ไปรษณีย์ไทย (ไม่คุมอุณหภูมิ)</div>
+                    <div class="checkbox-item"><input type="checkbox" name="ful_shipping" value="Fuze"> Fuze (คุมอุณหภูมิ)</div>
+                </div>
+            </div>
+        </div>
+
+        <div id="sec_delivery" class="service-section">
+            <h3>Check List: Delivery Platform Support</h3>
+            
+            <div class="form-group">
+                <label>ประเภทสินค้า</label>
+                <select name="del_product_type">
+                    <option value="Food">อาหาร</option>
+                    <option value="Non-Food">สินค้าทั่วไป</option>
+                    <option value="Others">อื่นๆ</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>อุณหภูมิจัดเก็บ</label>
+                <div class="radio-group">
+                    <div class="radio-item"><input type="radio" name="del_temp" value="Ambient"> Ambient</div>
+                    <div class="radio-item"><input type="radio" name="del_temp" value="Chilled"> Chilled</div>
+                    <div class="radio-item"><input type="radio" name="del_temp" value="Frozen"> Frozen</div>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>Platform ที่ขายปัจจุบัน</label>
+                <div class="checkbox-group">
+                    <div class="checkbox-item"><input type="checkbox" name="del_platform" value="Grab"> Grab Mart</div>
+                    <div class="checkbox-item"><input type="checkbox" name="del_platform" value="Lineman"> Lineman</div>
+                    <div class="checkbox-item"><input type="checkbox" name="del_platform" value="Robinhood"> Robinhood</div>
+                    <div class="checkbox-item"><input type="checkbox" name="del_platform" value="Shopee Food"> Shopee Food</div>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>ลักษณะการแพ็คสินค้าให้ Rider</label>
+                <textarea name="del_packing_style" rows="3"></textarea>
+            </div>
+        </div>
+
+        <div id="sec_move" class="service-section">
+            <h3>Check List: Pack & Move Service</h3>
+            
+            <h4>1. ต้นทาง (Origin)</h4>
+            <div class="form-group">
+                <label>ที่อยู่/Google Maps</label>
+                <textarea name="move_origin_address" rows="2"></textarea>
+            </div>
+            <div class="form-group">
+                <label>ประเภทสถานที่</label>
+                <select name="move_origin_type">
+                    <option value="Home">บ้านเดี่ยว</option>
+                    <option value="Townhouse">ทาวน์เฮ้าส์/โฮม</option>
+                    <option value="Office">อาคารสำนักงาน</option>
+                    <option value="Condo">คอนโด/หอพัก</option>
+                    <option value="Warehouse">คลังสินค้า</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>มีลิฟท์ขนของหรือไม่</label>
+                <div class="radio-group">
+                    <div class="radio-item"><input type="radio" name="move_origin_lift" value="Yes"> มีลิฟท์</div>
+                    <div class="radio-item"><input type="radio" name="move_origin_lift" value="No"> ไม่มีลิฟท์ (บันได)</div>
+                </div>
+            </div>
+
+            <h4>2. ปลายทาง (Destination)</h4>
+            <div class="form-group">
+                <label>ที่อยู่/Google Maps</label>
+                <textarea name="move_dest_address" rows="2"></textarea>
+            </div>
+            <div class="form-group">
+                <label>ประเภทสถานที่</label>
+                <select name="move_dest_type">
+                    <option value="Home">บ้านเดี่ยว</option>
+                    <option value="Townhouse">ทาวน์เฮ้าส์/โฮม</option>
+                    <option value="Office">อาคารสำนักงาน</option>
+                    <option value="Condo">คอนโด/หอพัก</option>
+                    <option value="Warehouse">คลังสินค้า</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>มีลิฟท์ขนของหรือไม่</label>
+                <div class="radio-group">
+                    <div class="radio-item"><input type="radio" name="move_dest_lift" value="Yes"> มีลิฟท์</div>
+                    <div class="radio-item"><input type="radio" name="move_dest_lift" value="No"> ไม่มีลิฟท์ (บันได)</div>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>บริการแพ็คและอุปกรณ์กันกระแทก</label>
+                <select name="move_packing_service">
+                    <option value="Need All">ต้องการทั้งหมด</option>
+                    <option value="No Need">ไม่ต้องการ (แพ็คเอง)</option>
+                    <option value="Compare">ต้องการเทียบราคาทั้ง 2 แบบ</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label>ข้อมูลเพิ่มเติม (Additional Info)</label>
+            <textarea name="additional_info" rows="4"></textarea>
+        </div>
+
+        <button type="submit" class="submit-btn">ส่งข้อมูล (Submit Enquiry)</button>
+    </form>
+</div>
+
+<script>
+    // Function เพื่อแสดง Section ตามที่เลือก
+    function showSection(sectionId) {
+        // ซ่อนทุก Section ก่อน
+        const sections = document.querySelectorAll('.service-section');
+        sections.forEach(sec => sec.classList.remove('active'));
+
+        // แสดง Section ที่เลือก
+        const activeSection = document.getElementById(sectionId);
+        if (activeSection) {
+            activeSection.classList.add('active');
+        }
+    }
+
+    // Handle Form Submission -> JSON
+    document.getElementById('enquiryForm').addEventListener('submit', function(e) {
+        e.preventDefault(); // ป้องกันการ Refresh หน้า
+
+        const formData = new FormData(e.target);
+        const formObj = {};
+
+        // แปลง FormData เป็น Object โดยจัดการ Checkbox (Array)
+        for (let [key, value] of formData.entries()) {
+            // ตรวจสอบว่า key นี้มีค่าอยู่แล้วหรือไม่ (สำหรับ Checkbox ที่เลือกหลายตัว)
+            if (formObj[key]) {
+                if (!Array.isArray(formObj[key])) {
+                    formObj[key] = [formObj[key]];
+                }
+                formObj[key].push(value);
+            } else {
+                formObj[key] = value;
+            }
+        }
+
+        // Cleanup: ลบ field ของ Section ที่ไม่ได้ถูกเลือกออกจาก JSON เพื่อความสะอาด
+        // (Logic: ดูว่า service_type คืออะไร แล้วลบ key ที่ไม่เกี่ยวข้อง)
+        const serviceType = formObj['service_type'];
+        const allPrefixes = ['b2b_', 'ful_', 'del_', 'move_'];
+        let activePrefix = '';
+
+        if (serviceType === 'General_Cold_B2B') activePrefix = 'b2b_';
+        else if (serviceType === 'Fulfillment_B2C') activePrefix = 'ful_';
+        else if (serviceType === 'Delivery_Service') activePrefix = 'del_';
+        else if (serviceType === 'Pack_Move') activePrefix = 'move_';
+
+        // กรอง Key ที่ไม่ใช่ออก
+        const cleanObj = {};
+        // เก็บข้อมูลส่วนกลาง (Contact info)
+        for (let key in formObj) {
+            let isServiceSpecific = allPrefixes.some(prefix => key.startsWith(prefix));
+            
+            if (!isServiceSpecific) {
+                // เป็นข้อมูลทั่วไป เก็บไว้
+                cleanObj[key] = formObj[key];
+            } else if (key.startsWith(activePrefix)) {
+                // เป็นข้อมูลของ Service ที่เลือก เก็บไว้
+                cleanObj[key] = formObj[key];
+            }
+        }
+
+        // แสดงผล JSON ใน Console และ Alert
+        const jsonOutput = JSON.stringify(cleanObj, null, 2);
+        console.log(jsonOutput);
+        alert("ข้อมูลถูกแปลงเป็น JSON แล้ว (ดูใน Console):\n" + jsonOutput);
+        
+        // ตรงนี้สามารถใส่ Code เพื่อส่ง JSON ไปยัง Server API ได้ เช่น fetch()
+    });
+</script>
+
+</body>
+</html>
